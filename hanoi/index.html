@@ -319,7 +319,9 @@ function ref(bind){
 function drafts(){ try{ return JSON.parse(ss("drafts") || "{}"); }catch(e){ return {}; } }
 function setDraft(b, v){ var d = drafts(); if(v === null) delete d[b]; else d[b] = v; ss("drafts", JSON.stringify(d)); }
 
-/* ---------- saving: Firebase, same project as the December journal ---------- */
+/* ---------- saving: Firebase, same project as the December journal.
+   Everything lives in the "hanoi" field of trip/main, written field by field;
+   this page never rewrites the December journal's own fields. ---------- */
 var FIREBASE_CONFIG = {"apiKey":"AIzaSyDc5E-9sMDb23tgT7SDUWAptyNTn8zKfZc","authDomain":"beloved-strangers.firebaseapp.com","projectId":"beloved-strangers","storageBucket":"beloved-strangers.firebasestorage.app","messagingSenderId":"690093397537","appId":"1:690093397537:web:7ae6ed74090d94d8c5b560"};
 var SECTIONS = ["theme","trip","days","places","checks","notes","letter"];
 var fb = null, ref = null, synced = {}, seeded = false, needRender = false;
@@ -333,10 +335,10 @@ function save(){
 }
 function flush(){
   if(!fb){ pending = setTimeout(flush, 1000); return; }
-  var upd = {}, n = 0;
-  SECTIONS.forEach(function(k){ var j = snap(k); if(j !== synced[k]){ upd[k] = plain(state[k]); synced[k] = j; n++; } });
-  if(!n){ setStatus(navigator.onLine ? "saved" : "offline"); return; }
-  fb.updateDoc(ref, upd).then(function(){ setStatus(navigator.onLine ? "saved" : "offline"); }, onWriteError);
+  var args = [ref];
+  SECTIONS.forEach(function(k){ var j = snap(k); if(j !== synced[k]){ args.push(new fb.FieldPath("hanoi", k), plain(state[k])); synced[k] = j; } });
+  if(args.length === 1){ setStatus(navigator.onLine ? "saved" : "offline"); return; }
+  fb.updateDoc.apply(null, args).then(function(){ setStatus(navigator.onLine ? "saved" : "offline"); }, onWriteError);
 }
 function onWriteError(e){ try{ console.error(e); }catch(_){} setStatus("error"); }
 window.addEventListener("online", function(){ if(fb) setStatus("saved"); });
@@ -368,19 +370,21 @@ function startSync(){
   Promise.all([import(B + "firebase-app.js"), import(B + "firebase-firestore.js")]).then(function(m){
     var A = m[0], F = m[1], app = A.initializeApp(FIREBASE_CONFIG), db;
     try{ db = F.initializeFirestore(app, {localCache: F.persistentLocalCache()}); }catch(e){ db = F.getFirestore(app); }
-    ref = F.doc(db, "trip", "hanoi");
+    ref = F.doc(db, "trip", "main");
     F.onSnapshot(ref, function(sn){
-      if(!sn.exists()){
+      if(!sn.exists()){ onWriteError(new Error("trip/main is missing")); return; }
+      var d = sn.data().hanoi;
+      if(!d){
         if(!seeded){
           seeded = true;
           var init = {}; SECTIONS.forEach(function(k){ init[k] = plain(state[k]); });
-          F.setDoc(ref, init).then(function(){ SECTIONS.forEach(function(k){ synced[k] = snap(k); }); fb = F; setStatus("saved"); }, onWriteError);
+          F.updateDoc(ref, new F.FieldPath("hanoi"), init).then(function(){ SECTIONS.forEach(function(k){ synced[k] = snap(k); }); fb = F; setStatus("saved"); }, onWriteError);
         }
         return;
       }
       fb = F;
       if(sn.metadata.hasPendingWrites) return;
-      applyRemote(sn.data());
+      applyRemote(d);
       if(status === "connecting") setStatus(navigator.onLine ? "saved" : "offline");
     }, onWriteError);
   }, onWriteError);
