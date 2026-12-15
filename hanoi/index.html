@@ -620,7 +620,7 @@ function render(){
   root.innerHTML = DEFS + deskHTML() + '<div class="book'+(readOnly?" ro":"")+'">'+
     '<nav class="ix" aria-label="Pages"><div class="tabrow">'+tabs+'</div>'+statusHTML()+'</nav>'+
     (hasDrafts ? '<div class="banner"><span>Some edits didn\'t save before the page refreshed.</span><span><button type="button" data-act="restore">Restore and save</button> <button type="button" data-act="discard">Discard</button></span></div>' : '')+
-    decorate(page, v, flip)+'<footer lang="vi">Một trăm năm liệu có đủ để yêu em?</footer></div>';
+    decorate(page, v, flip)+'<footer lang="vi">Anh có thể đợi một trăm ngày.</footer></div>';
   if(readOnly) root.querySelectorAll("input,textarea").forEach(function(el){ if(el.type!=="checkbox") el.readOnly = true; else el.disabled = true; });
   root.querySelectorAll("textarea").forEach(grow);
   var cur = root.querySelector('.tab[aria-current="page"]'); if(cur && cur.scrollIntoView) cur.scrollIntoView({block:"nearest", inline:"nearest"});
