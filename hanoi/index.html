@@ -247,8 +247,6 @@ body{background-image:var(--grain), radial-gradient(ellipse at 50% 0, rgba(255,2
 .photo.scene svg{display:block; width:100%; height:100%}
 .photo.scene::after{content:""; position:absolute; inset:0; background:radial-gradient(ellipse at 50% 45%, transparent 55%, rgba(40,25,10,.22)); pointer-events:none}
 .ro textarea,.ro input{pointer-events:none}
-.ro ::placeholder{color:transparent}
-.ro .en:placeholder-shown{display:none}
 .ro .addline,.ro .more,.ro .tools,.ro .x,.ro .sticky,.ro .addrow,.ro .prow{display:none}
 </style>
 </head>
@@ -271,8 +269,9 @@ var TRIP_DAY1 = new Date("2027-02-19T00:00:00" + TZ).getTime();
 var state = JSON.parse(document.getElementById("state").textContent);
 if(!state.trip) state.trip = {arrive:"", depart:"", outFlight:"", homeFlight:"", stay:""};
 var SEED_TODO = {fri:["Decide where we meet: arrivals or in town","Pick a place for Friday dinner"], sat:["Which of Heather's places for the afternoon?","Sunset spot: Trấn Quốc or somewhere quieter?"], sun:["Where to leave the bag after checking out","Pick a spot for the early dinner"]};
-state.days.forEach(function(d){ if(!d.todo) d.todo = (SEED_TODO[d.id] || []).map(function(t, i){ return {id:d.id+"t"+i, text:t, done:false}; }); });
-var artifact = null, ready = true, readOnly = true, status = "readonly", pending = null, openMenu = null, filter = "all";
+function ensureTodo(){ state.days.forEach(function(d){ if(!d.todo) d.todo = (SEED_TODO[d.id] || []).map(function(t, i){ return {id:d.id+"t"+i, text:t, done:false}; }); }); }
+ensureTodo();
+var readOnly = false, status = "connecting", pending = null, openMenu = null, filter = "all";
 var root = document.getElementById("root");
 
 function ss(k, v){ try{ if(v === undefined) return sessionStorage.getItem(k); if(v === null) sessionStorage.removeItem(k); else sessionStorage.setItem(k, v); }catch(e){ return null; } }
@@ -320,42 +319,71 @@ function ref(bind){
 function drafts(){ try{ return JSON.parse(ss("drafts") || "{}"); }catch(e){ return {}; } }
 function setDraft(b, v){ var d = drafts(); if(v === null) delete d[b]; else d[b] = v; ss("drafts", JSON.stringify(d)); }
 
-/* ---------- saving ---------- */
-function buildDoc(){
-  var css = document.getElementById("css").textContent;
-  var app = document.getElementById("app").textContent;
-  var json = JSON.stringify(state).replace(/</g, "\\u003c");
-  var close = "</" + "script>";
-  return "<!DOCTYPE html>\n<html lang=\"en\">\n<head>\n" + HEAD + "\n<style id=\"css\">" + css + "</style>\n</head>\n<body>\n<div id=\"root\"></div>\n<script type=\"application/json\" id=\"state\">" + json + close + "\n<script id=\"app\">" + app + close + "\n</body>\n</html>\n";
-}
+/* ---------- saving: Firebase, same project as the December journal ---------- */
+var FIREBASE_CONFIG = {"apiKey":"AIzaSyDc5E-9sMDb23tgT7SDUWAptyNTn8zKfZc","authDomain":"beloved-strangers.firebaseapp.com","projectId":"beloved-strangers","storageBucket":"beloved-strangers.firebasestorage.app","messagingSenderId":"690093397537","appId":"1:690093397537:web:7ae6ed74090d94d8c5b560"};
+var SECTIONS = ["theme","trip","days","places","checks","notes","letter"];
+var fb = null, ref = null, synced = {}, seeded = false, needRender = false;
+function plain(v){ return v === undefined ? null : JSON.parse(JSON.stringify(v)); }
+function snap(k){ return JSON.stringify(state[k] === undefined ? null : state[k]); }
 function save(){
   if(readOnly) return;
-  if(!artifact){ setStatus(ready ? "local" : "connecting"); return; }
   setStatus("saving");
   clearTimeout(pending);
-  pending = setTimeout(publishNow, 500);
+  pending = setTimeout(flush, 600);
 }
-function publishNow(){
-  ss("scroll", String(window.scrollY));
-  var p;
-  try{ p = artifact.publish(buildDoc()); }catch(e){ return onFail(e); }
-  Promise.resolve(p).then(function(){ setStatus("saved"); }, onFail);
+function flush(){
+  if(!fb){ pending = setTimeout(flush, 1000); return; }
+  var upd = {}, n = 0;
+  SECTIONS.forEach(function(k){ var j = snap(k); if(j !== synced[k]){ upd[k] = plain(state[k]); synced[k] = j; n++; } });
+  if(!n){ setStatus(navigator.onLine ? "saved" : "offline"); return; }
+  fb.updateDoc(ref, upd).then(function(){ setStatus(navigator.onLine ? "saved" : "offline"); }, onWriteError);
 }
-function onFail(e){
-  var m = String((e && (e.code || e.name)) || "") + " " + String((e && e.message) || "");
-  if(/not_granted|not_writer/.test(m)){ readOnly = true; setStatus("readonly"); render(); }
-  else if(/conflict/.test(m)){ setStatus("saved"); }
-  else setStatus("error");
-}
+function onWriteError(e){ try{ console.error(e); }catch(_){} setStatus("error"); }
+window.addEventListener("online", function(){ if(fb) setStatus("saved"); });
+window.addEventListener("offline", function(){ setStatus("offline"); });
 function setStatus(s){ status = s; var el = document.getElementById("status"); if(el) el.outerHTML = statusHTML(); }
 function statusHTML(){
   var t = {
-    connecting:"Connecting…", saved:"Saved", saving:"Saving…",
-    error:"Couldn't save that change. <button type=\"button\" data-act=\"retry\">Try again</button>",
-    readonly:"A read-only copy of our Hanoi journal ♡",
-    local:"Edits won't save in this view. Open the shared link to write in it."
+    connecting:"Connecting…", saved:"Synced", saving:"Saving…",
+    offline:"Offline. Changes will sync when you're back online",
+    error:"Couldn't save. Check your connection and <button type=\"button\" data-act=\"retry\">try again</button>"
   }[status] || "";
-  return '<div class="status" id="status" data-s="'+status+'" role="status"><span><span class="dot"></span>'+t+'</span>'+(readOnly ? '' : '<span>Saves when you tap away</span>')+'</div>';
+  return '<div class="status" id="status" data-s="'+status+'" role="status"><span><span class="dot"></span>'+t+'</span><span>Saves when you tap away</span></div>';
+}
+function editing(){ var el = document.activeElement; return !!(el && root.contains(el) && /INPUT|TEXTAREA|SELECT/.test(el.tagName)); }
+function applyRemote(d){
+  var changed = false;
+  SECTIONS.forEach(function(k){
+    if(!(k in d)) return;
+    var j = JSON.stringify(d[k]);
+    if(j === synced[k]) return;
+    if(synced[k] !== undefined && snap(k) !== synced[k]) return; /* our own unsent edit wins until it is sent */
+    state[k] = d[k]; synced[k] = j; changed = true;
+  });
+  if(changed){ ensureTodo(); if(editing()) needRender = true; else render(); }
+}
+root.addEventListener("focusout", function(){ setTimeout(function(){ if(needRender && !editing()){ needRender = false; render(); } }, 150); });
+function startSync(){
+  var B = "https://www.gstatic.com/firebasejs/10.12.2/";
+  Promise.all([import(B + "firebase-app.js"), import(B + "firebase-firestore.js")]).then(function(m){
+    var A = m[0], F = m[1], app = A.initializeApp(FIREBASE_CONFIG), db;
+    try{ db = F.initializeFirestore(app, {localCache: F.persistentLocalCache()}); }catch(e){ db = F.getFirestore(app); }
+    ref = F.doc(db, "trip", "hanoi");
+    F.onSnapshot(ref, function(sn){
+      if(!sn.exists()){
+        if(!seeded){
+          seeded = true;
+          var init = {}; SECTIONS.forEach(function(k){ init[k] = plain(state[k]); });
+          F.setDoc(ref, init).then(function(){ SECTIONS.forEach(function(k){ synced[k] = snap(k); }); fb = F; setStatus("saved"); }, onWriteError);
+        }
+        return;
+      }
+      fb = F;
+      if(sn.metadata.hasPendingWrites) return;
+      applyRemote(sn.data());
+      if(status === "connecting") setStatus(navigator.onLine ? "saved" : "offline");
+    }, onWriteError);
+  }, onWriteError);
 }
 
 /* ---------- drawings ---------- */
@@ -656,8 +684,8 @@ root.addEventListener("click", function(e){
   if(a === "retry"){ save(); return; }
   if(a === "filter"){ filter = t.getAttribute("data-cat"); render(); return; }
   if(a === "menu"){ openMenu = openMenu === id ? null : id; render(); return; }
-  if(a === "theme"){ state.theme = t.getAttribute("data-theme"); render(); save(); return; }
   if(readOnly) return;
+  if(a === "theme"){ state.theme = t.getAttribute("data-theme"); render(); save(); return; }
   if(a === "restore"){ var dr = drafts(); Object.keys(dr).forEach(function(k){ var r = ref(k); if(r && r.o) r.o[r.k] = dr[k]; }); ss("drafts", null); render(); save(); return; }
   if(a === "discard"){ ss("drafts", null); render(); return; }
   if(a === "additem"){ var nid = uid("i"); d.items.push({id:nid, time:"", title:"", note:""}); openMenu = null; render(); save(); var el = root.querySelector('[data-bind="item|'+d.id+'|'+nid+'|title"]'); if(el) el.focus(); return; }
@@ -694,13 +722,7 @@ setInterval(function(){ refreshCd(); if(!wasOpen && letterOpen()){ wasOpen = tru
 /* ---------- boot ---------- */
 render();
 var sy = ss("scroll"); if(sy){ ss("scroll", null); requestAnimationFrame(function(){ window.scrollTo(0, +sy || 0); }); }
-var tries = 0;
-(function connect(){ return;
-  if(window.claude && typeof window.claude.use === "function"){
-    Promise.resolve(window.claude.use("artifact")).then(function(a){ artifact = a; ready = true; setStatus(a ? "saved" : "local"); }, function(){ ready = true; setStatus("local"); });
-  } else if(++tries < 40){ setTimeout(connect, 250); }
-  else { ready = true; setStatus("local"); }
-})();
+startSync();
 })();
 </script>
 </body>
