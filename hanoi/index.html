@@ -8,7 +8,7 @@
 <meta name="claude:search" content="A shared travel journal for a three-day weekend in Hanoi, laid out like a paper notebook you page through: cloth cover with a postage stamp, a contents page, boarding-pass tickets, one ruled diary page per day, a polaroid scrapbook of places, a packing list on graph paper and a sealed letter at the back. Two people write in it together and it saves as they go. Four cover colours, including sky blue. Also called a trip diary, scrapbook, travel notebook or itinerary.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@1,500;1,600&family=Kalam:wght@400;700&family=Special+Elite&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@1,500;1,600&family=Literata:ital,opsz,wght@0,7..72,400;0,7..72,500;0,7..72,600;1,7..72,400;1,7..72,500&family=Caveat:wght@500;600;700&family=DM+Mono:wght@400;500&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600&display=swap" rel="stylesheet">
 <style id="css">
 /* VOICE: tender, private, handmade; a keepsake rather than an app.
    IDEA: a cloth-bound travel notebook you page through, one page at a time, stuck with tickets, polaroids and a sealed envelope.
@@ -246,6 +246,67 @@ body{background-image:var(--grain), radial-gradient(ellipse at 50% 0, rgba(255,2
 .photo.scene{display:block; position:relative; overflow:hidden; filter:saturate(.94)}
 .photo.scene svg{display:block; width:100%; height:100%}
 .photo.scene::after{content:""; position:absolute; inset:0; background:radial-gradient(ellipse at 50% 45%, transparent 55%, rgba(40,25,10,.22)); pointer-events:none}
+/* readability pass: Literata for reading, Caveat only for short flourishes, DM Mono labels */
+:root{--hand:"Literata", Georgia, "Times New Roman", serif; --script:"Caveat", "Segoe Print", cursive; --type:"DM Mono", ui-monospace, "Courier New", monospace}
+body{line-height:1.6}
+.type{font-size:12.5px; letter-spacing:.01em}
+.handnote{font-style:italic; font-size:16px; line-height:1.55; margin-top:8px}
+.pf{font-size:15.5px}
+.pf a{font-style:italic}
+.plate .names{font-family:var(--script); font-size:28px; font-weight:600}
+.cd{font-size:18px; line-height:1.45}
+.open{font-family:var(--script); font-size:28px; font-weight:600}
+.toc a{padding:10px 0}
+.toc .nm{font-size:18px; font-weight:500; line-height:1.35}
+.toc .sub{font-size:13.5px; margin-top:2px; line-height:1.45}
+.dtitle{font-style:italic; font-weight:500; font-size:20px; line-height:1.35; margin-top:8px}
+.aside{font-style:italic; font-size:15.5px; line-height:1.55; padding:10px 14px}
+.entry{padding:18px 0 17px}
+.et{font-size:18px; line-height:1.45; font-weight:500}
+.en{font-size:15px; line-height:1.5; margin-top:4px}
+.en:placeholder-shown{font-size:13.5px}
+.tt{font-size:12px; line-height:1.4; padding-top:5px}
+.addline{font-size:15.5px; font-weight:500}
+.lined{font-size:16.5px; line-height:32px; background-image:repeating-linear-gradient(to bottom, transparent 0 31px, var(--rule) 31px 32px)}
+.plan .lab{margin:18px 0 6px}
+.letter-body{font-style:italic; font-size:18px; line-height:32px; background:repeating-linear-gradient(to bottom, transparent 0 31px, var(--rule) 31px 32px)}
+.ff input,.stay input,.sticky input{font-size:16px}
+.addrow input{font-size:16px}
+.ctext{display:block; height:auto; min-height:30px; resize:none; overflow:hidden; font-size:16px; line-height:1.45; padding:4px 0}
+.checks li{align-items:flex-start; padding:5px 0}
+.checks input[type=checkbox]{margin-top:4px}
+.checks .x{margin-top:-2px}
+.know li{font-size:15px; line-height:1.55; padding:8px 0}
+.cat{font-family:var(--script); font-size:30px; font-weight:700}
+.pname{font-size:15.5px; font-weight:600; line-height:1.3; padding-top:8px}
+.parea{font-size:11px; margin-top:2px}
+.pwhy{font-size:13px; line-height:1.5; padding-top:6px}
+.pol{padding:8px 8px 12px}
+.pol.empty{font-family:var(--script); font-size:22px}
+.sealed{font-family:var(--script); font-size:26px}
+.route{font-weight:500; letter-spacing:.02em}
+footer{font-family:var(--script); font-size:24px}
+@media (max-width:520px){
+  .page{padding:24px 18px 18px 34px}
+  h2{font-size:38px}
+  .entry{grid-template-columns:minmax(0,1fr) 34px; column-gap:8px; padding:16px 0 15px}
+  .entry>div:first-child{grid-column:1; grid-row:1}
+  .entry>div:nth-child(2){grid-column:1; grid-row:2}
+  .entry>.more{grid-column:2; grid-row:1 / span 2}
+  .tt{text-align:left; padding:0 2px; font-size:11.5px; letter-spacing:.03em}
+  .ruled::before{display:none}
+  .addline{padding-left:0}
+  .dayhead{gap:8px}
+  .dstamp{width:70px; height:70px; font-size:10.5px}
+  .pols{grid-template-columns:repeat(2, minmax(0,1fr)); gap:24px 12px}
+  .page>.stk{margin-left:0; transform:rotate(var(--r,0deg)) scale(.8); transform-origin:left center}
+  .status>span:last-child{display:none}
+  .chips{flex-wrap:nowrap; overflow-x:auto; scrollbar-width:none; margin-right:-18px; padding-right:18px}
+  .chips::-webkit-scrollbar{display:none}
+  .chip{flex:none}
+  .prow select{flex:1 1 100%}
+  .plan{padding:18px 14px 14px}
+}
 .ro textarea,.ro input{pointer-events:none}
 .ro .addline,.ro .more,.ro .tools,.ro .x,.ro .sticky,.ro .addrow,.ro .prow{display:none}
 </style>
@@ -256,7 +317,7 @@ body{background-image:var(--grain), radial-gradient(ellipse at 50% 0, rgba(255,2
 <script id="app">
 (function(){
 "use strict";
-var HEAD = '<meta charset="utf-8">\n<meta name="viewport" content="width=device-width, initial-scale=1">\n<title>Our Hanoi Journal</title>\n<meta name="claude:search" content="A shared travel journal for a three-day weekend in Hanoi, laid out like a paper notebook you page through: cloth cover with a postage stamp, a contents page, boarding-pass tickets, one ruled diary page per day, a polaroid scrapbook of places, a packing list on graph paper and a sealed letter at the back. Two people write in it together and it saves as they go. Four cover colours, including sky blue. Also called a trip diary, scrapbook, travel notebook or itinerary.">\n<link rel="preconnect" href="https://fonts.googleapis.com">\n<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>\n<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@1,500;1,600&family=Kalam:wght@400;700&family=Special+Elite&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600&display=swap" rel="stylesheet">';
+var HEAD = '<meta charset="utf-8">\n<meta name="viewport" content="width=device-width, initial-scale=1">\n<title>Our Hanoi Journal</title>\n<meta name="claude:search" content="A shared travel journal for a three-day weekend in Hanoi, laid out like a paper notebook you page through: cloth cover with a postage stamp, a contents page, boarding-pass tickets, one ruled diary page per day, a polaroid scrapbook of places, a packing list on graph paper and a sealed letter at the back. Two people write in it together and it saves as they go. Four cover colours, including sky blue. Also called a trip diary, scrapbook, travel notebook or itinerary.">\n<link rel="preconnect" href="https://fonts.googleapis.com">\n<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>\n<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@1,500;1,600&family=Literata:ital,opsz,wght@0,7..72,400;0,7..72,500;0,7..72,600;1,7..72,400;1,7..72,500&family=Caveat:wght@500;600;700&family=DM+Mono:wght@400;500&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600&display=swap" rel="stylesheet">';
 var TZ = "+07:00";
 var DAYSTART = {fri:"2027-02-19", sat:"2027-02-20", sun:"2027-02-21"};
 var DAYMETA = {
@@ -474,7 +535,7 @@ function todoHTML(d){
   var n = d.todo.filter(function(c){ return c.done; }).length;
   var list = d.todo.map(function(c){
     return '<li class="'+(c.done?"done":"")+'"><input type="checkbox" data-act="dcheck" data-day="'+d.id+'" data-id="'+c.id+'"'+(c.done?" checked":"")+' aria-label="Done">'+
-      '<input class="ctext" type="text" data-bind="dtodo|'+d.id+'|'+c.id+'" value="'+esc(c.text)+'" aria-label="To sort out">'+
+      ta("ctext", "dtodo|"+d.id+"|"+c.id, c.text, "", "To sort out")+
       '<button type="button" class="x" data-act="deldtodo" data-day="'+d.id+'" data-id="'+c.id+'" aria-label="Remove '+esc(c.text)+'">×</button></li>';
   }).join("");
   return '<span class="lab">To sort out · '+n+' of '+d.todo.length+' done</span><ul class="checks">'+list+'</ul>'+
@@ -534,7 +595,7 @@ function packingPage(){
   var done = state.checks.filter(function(c){ return c.done; }).length;
   var list = state.checks.map(function(c){
     return '<li class="'+(c.done?"done":"")+'"><input type="checkbox" data-act="check" data-id="'+c.id+'"'+(c.done?" checked":"")+' aria-label="Done">'+
-      '<input class="ctext" type="text" data-bind="check|'+c.id+'" value="'+esc(c.text)+'" aria-label="List item">'+
+      ta("ctext", "check|"+c.id, c.text, "", "List item")+
       '<button type="button" class="x" data-act="delcheck" data-id="'+c.id+'" aria-label="Remove '+esc(c.text)+'">×</button></li>';
   }).join("");
   return '<article class="page graph"><span class="type">Page '+VIEWS.indexOf("packing")+' · '+done+' of '+state.checks.length+' ticked off</span><h2>Packing list</h2>'+
@@ -585,8 +646,8 @@ var ART = {
   plane:['0 0 100 70','<path d="M4 34L96 4 66 64 48 44z" fill="#FFFFFF" stroke="#5AA8D6" stroke-width="3" stroke-linejoin="round"/><path d="M96 4L48 44l-6 20 12-14" fill="#CFE6F5" stroke="#5AA8D6" stroke-width="3" stroke-linejoin="round"/>'],
   blossom:['0 0 110 80','<path d="M6 72C30 62 52 42 102 12M54 40c4-10 2-18-4-26" stroke="#7A4B2A" stroke-width="4" fill="none" stroke-linecap="round"/>'+flower(30,58,"#F6A5BD")+flower(70,30,"#F28CAB")+flower(48,16,"#F6A5BD")+flower(96,14,"#F28CAB")],
   banhmi:['0 0 120 60','<path d="M8 34c0-14 20-24 52-24s52 10 52 24-20 18-52 18S8 48 8 34z" fill="#E0A45E"/><path d="M14 34c20 6 72 6 92 0" stroke="#7FB069" stroke-width="6" fill="none" stroke-linecap="round"/><path d="M20 37c20 5 60 5 80 0" stroke="#D9483B" stroke-width="4" fill="none" stroke-dasharray="10 6"/><path d="M36 18l8 8M56 15l8 8M76 18l8 8" stroke="#C07E36" stroke-width="3" stroke-linecap="round"/>'],
-  label:['0 0 130 34','<rect x="2" y="2" width="126" height="30" rx="3" fill="#1E1E1E"/><text x="65" y="22" text-anchor="middle" font-family="Special Elite, Courier New, monospace" font-size="15" fill="#fff" letter-spacing="1">Hà Nội ♡</text>'],
-  bubble:['0 0 120 72','<path d="M10 8h100a6 6 0 0 1 6 6v32a6 6 0 0 1-6 6H40l-14 14 2-14H10a6 6 0 0 1-6-6V14a6 6 0 0 1 6-6z" fill="#FFFFFF" stroke="#2B2A1F" stroke-width="2.5"/><text x="60" y="38" text-anchor="middle" font-family="Kalam, cursive" font-size="22" font-weight="700" fill="#E7739A">xin chào!</text>']
+  label:['0 0 130 34','<rect x="2" y="2" width="126" height="30" rx="3" fill="#1E1E1E"/><text x="65" y="22" text-anchor="middle" font-family="DM Mono, Courier New, monospace" font-size="14" fill="#fff" letter-spacing="1">Hà Nội ♡</text>'],
+  bubble:['0 0 120 72','<path d="M10 8h100a6 6 0 0 1 6 6v32a6 6 0 0 1-6 6H40l-14 14 2-14H10a6 6 0 0 1-6-6V14a6 6 0 0 1 6-6z" fill="#FFFFFF" stroke="#2B2A1F" stroke-width="2.5"/><text x="60" y="38" text-anchor="middle" font-family="Caveat, cursive" font-size="27" font-weight="700" fill="#E7739A">xin chào!</text>']
 };
 function sticker(o){
   var a = ART[o.s], pos = "";
