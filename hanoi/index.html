@@ -8,7 +8,7 @@
 <meta name="claude:search" content="A shared travel journal for a three-day weekend in Hanoi, laid out like a paper notebook you page through: cloth cover with a postage stamp, a contents page, boarding-pass tickets, one ruled diary page per day, a polaroid scrapbook of places, a packing list on graph paper and a sealed letter at the back. Two people write in it together and it saves as they go. Four cover colours, including sky blue. Also called a trip diary, scrapbook, travel notebook or itinerary.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@1,500;1,600&family=Literata:ital,opsz,wght@0,7..72,400;0,7..72,500;0,7..72,600;1,7..72,400;1,7..72,500&family=Caveat:wght@500;600;700&family=DM+Mono:wght@400;500&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@1,500;1,600&family=Literata:ital,opsz,wght@0,7..72,400;0,7..72,500;0,7..72,600;1,7..72,400;1,7..72,500&family=Patrick+Hand&family=Be+Vietnam+Pro:wght@400;500;600&display=swap" rel="stylesheet">
 <style id="css">
 /* VOICE: tender, private, handmade; a keepsake rather than an app.
    IDEA: a cloth-bound travel notebook you page through, one page at a time, stuck with tickets, polaroids and a sealed envelope.
@@ -307,6 +307,37 @@ footer{font-family:var(--script); font-size:24px}
   .prow select{flex:1 1 100%}
   .plan{padding:18px 14px 14px}
 }
+/* vietnamese-safe fonts (Be Vietnam Pro, Patrick Hand) + phone navigation */
+:root{--script:"Patrick Hand", "Segoe Print", cursive; --type:"Be Vietnam Pro", system-ui, sans-serif; --ui:"Be Vietnam Pro", system-ui, -apple-system, "Segoe UI", sans-serif}
+.type{font-weight:500; letter-spacing:.02em}
+.tt{font-weight:600; letter-spacing:.02em}
+.plate .names{font-size:24px; font-weight:400}
+.open{font-size:24px; font-weight:400}
+.cat{font-size:27px; font-weight:400}
+.pol.empty{font-size:20px}
+.sealed{font-size:22px}
+footer{font-size:21px}
+.route{font-weight:600; letter-spacing:.04em}
+.navbar,.sheet,.scrim{display:none}
+@media (max-width:640px){
+  .tabrow{display:none}
+  nav.ix{padding-top:6px}
+  .status{padding:4px 2px 6px}
+  .book{padding-bottom:calc(96px + env(safe-area-inset-bottom))}
+  .navbar{display:grid; grid-template-columns:52px minmax(0,1fr) 52px; align-items:center; gap:6px; position:fixed; left:10px; right:10px; bottom:calc(10px + env(safe-area-inset-bottom)); z-index:20; background:var(--paper); color:var(--ink); border-radius:16px; padding:6px; box-shadow:0 10px 30px -8px rgba(0,0,0,.45), 0 0 0 1px var(--line)}
+  .navbar a,.navbar button{display:grid; place-content:center; height:48px; border-radius:12px; text-decoration:none; color:var(--accent-ink); border:0; background:transparent; font:600 26px/1 var(--ui)}
+  .navbar a[aria-disabled="true"]{opacity:.25; pointer-events:none}
+  .navbar .here{background:var(--accent-soft); color:var(--ink); font:600 15px/1.2 var(--ui); display:flex; align-items:center; justify-content:center; gap:8px; padding:0 10px}
+  .navbar .here small{font:500 12px var(--type); color:var(--muted)}
+  .scrim{display:block; position:fixed; inset:0; z-index:21; background:rgba(0,0,0,.35)}
+  .sheet{display:block; position:fixed; left:0; right:0; bottom:0; z-index:22; background:var(--paper); color:var(--ink); border-radius:18px 18px 0 0; padding:10px 16px calc(16px + env(safe-area-inset-bottom)); max-height:80vh; overflow:auto; box-shadow:0 -10px 30px -10px rgba(0,0,0,.4); animation:sheetup .22s ease-out}
+  .sheet .grab{width:40px; height:4px; border-radius:2px; background:var(--line); margin:2px auto 10px}
+  .sheet a{display:flex; align-items:center; gap:12px; min-height:52px; padding:0 8px; border-radius:10px; text-decoration:none; color:var(--ink); font:500 17px var(--hand)}
+  .sheet a .n{font:600 12px var(--type); color:var(--muted); width:22px; text-align:right}
+  .sheet a[aria-current="page"]{background:var(--accent-soft)}
+  .sheet .shint{font:400 13px var(--ui); color:var(--muted); text-align:center; margin:10px 0 0}
+}
+@keyframes sheetup{from{transform:translateY(40px); opacity:0}to{transform:none; opacity:1}}
 .ro textarea,.ro input{pointer-events:none}
 .ro .addline,.ro .more,.ro .tools,.ro .x,.ro .sticky,.ro .addrow,.ro .prow{display:none}
 </style>
@@ -317,7 +348,7 @@ footer{font-family:var(--script); font-size:24px}
 <script id="app">
 (function(){
 "use strict";
-var HEAD = '<meta charset="utf-8">\n<meta name="viewport" content="width=device-width, initial-scale=1">\n<title>Our Hanoi Journal</title>\n<meta name="claude:search" content="A shared travel journal for a three-day weekend in Hanoi, laid out like a paper notebook you page through: cloth cover with a postage stamp, a contents page, boarding-pass tickets, one ruled diary page per day, a polaroid scrapbook of places, a packing list on graph paper and a sealed letter at the back. Two people write in it together and it saves as they go. Four cover colours, including sky blue. Also called a trip diary, scrapbook, travel notebook or itinerary.">\n<link rel="preconnect" href="https://fonts.googleapis.com">\n<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>\n<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@1,500;1,600&family=Literata:ital,opsz,wght@0,7..72,400;0,7..72,500;0,7..72,600;1,7..72,400;1,7..72,500&family=Caveat:wght@500;600;700&family=DM+Mono:wght@400;500&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600&display=swap" rel="stylesheet">';
+var HEAD = '<meta charset="utf-8">\n<meta name="viewport" content="width=device-width, initial-scale=1">\n<title>Our Hanoi Journal</title>\n<meta name="claude:search" content="A shared travel journal for a three-day weekend in Hanoi, laid out like a paper notebook you page through: cloth cover with a postage stamp, a contents page, boarding-pass tickets, one ruled diary page per day, a polaroid scrapbook of places, a packing list on graph paper and a sealed letter at the back. Two people write in it together and it saves as they go. Four cover colours, including sky blue. Also called a trip diary, scrapbook, travel notebook or itinerary.">\n<link rel="preconnect" href="https://fonts.googleapis.com">\n<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>\n<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@1,500;1,600&family=Literata:ital,opsz,wght@0,7..72,400;0,7..72,500;0,7..72,600;1,7..72,400;1,7..72,500&family=Patrick+Hand&family=Be+Vietnam+Pro:wght@400;500;600&display=swap" rel="stylesheet">';
 var TZ = "+07:00";
 var DAYSTART = {fri:"2027-02-19", sat:"2027-02-20", sun:"2027-02-21"};
 var DAYMETA = {
@@ -646,8 +677,8 @@ var ART = {
   plane:['0 0 100 70','<path d="M4 34L96 4 66 64 48 44z" fill="#FFFFFF" stroke="#5AA8D6" stroke-width="3" stroke-linejoin="round"/><path d="M96 4L48 44l-6 20 12-14" fill="#CFE6F5" stroke="#5AA8D6" stroke-width="3" stroke-linejoin="round"/>'],
   blossom:['0 0 110 80','<path d="M6 72C30 62 52 42 102 12M54 40c4-10 2-18-4-26" stroke="#7A4B2A" stroke-width="4" fill="none" stroke-linecap="round"/>'+flower(30,58,"#F6A5BD")+flower(70,30,"#F28CAB")+flower(48,16,"#F6A5BD")+flower(96,14,"#F28CAB")],
   banhmi:['0 0 120 60','<path d="M8 34c0-14 20-24 52-24s52 10 52 24-20 18-52 18S8 48 8 34z" fill="#E0A45E"/><path d="M14 34c20 6 72 6 92 0" stroke="#7FB069" stroke-width="6" fill="none" stroke-linecap="round"/><path d="M20 37c20 5 60 5 80 0" stroke="#D9483B" stroke-width="4" fill="none" stroke-dasharray="10 6"/><path d="M36 18l8 8M56 15l8 8M76 18l8 8" stroke="#C07E36" stroke-width="3" stroke-linecap="round"/>'],
-  label:['0 0 130 34','<rect x="2" y="2" width="126" height="30" rx="3" fill="#1E1E1E"/><text x="65" y="22" text-anchor="middle" font-family="DM Mono, Courier New, monospace" font-size="14" fill="#fff" letter-spacing="1">Hà Nội ♡</text>'],
-  bubble:['0 0 120 72','<path d="M10 8h100a6 6 0 0 1 6 6v32a6 6 0 0 1-6 6H40l-14 14 2-14H10a6 6 0 0 1-6-6V14a6 6 0 0 1 6-6z" fill="#FFFFFF" stroke="#2B2A1F" stroke-width="2.5"/><text x="60" y="38" text-anchor="middle" font-family="Caveat, cursive" font-size="27" font-weight="700" fill="#E7739A">xin chào!</text>']
+  label:['0 0 130 34','<rect x="2" y="2" width="126" height="30" rx="3" fill="#1E1E1E"/><text x="65" y="22" text-anchor="middle" font-family="Be Vietnam Pro, sans-serif" font-size="14" font-weight="600" fill="#fff" letter-spacing="1">Hà Nội ♡</text>'],
+  bubble:['0 0 120 72','<path d="M10 8h100a6 6 0 0 1 6 6v32a6 6 0 0 1-6 6H40l-14 14 2-14H10a6 6 0 0 1-6-6V14a6 6 0 0 1 6-6z" fill="#FFFFFF" stroke="#2B2A1F" stroke-width="2.5"/><text x="60" y="38" text-anchor="middle" font-family="Patrick Hand, cursive" font-size="25" fill="#E7739A">xin chào!</text>']
 };
 function sticker(o){
   var a = ART[o.s], pos = "";
@@ -701,6 +732,17 @@ function photoHTML(p, c){
 }
 var PALETTES = {pho:"Phố cổ: Old Quarter ochre and shutter green", sen:"Sen: lotus pink and leaf green", long:"Đèn lồng: lantern night", troi:"Trời: sky blue"};
 function curPalette(){ return PALETTES[state.theme] ? state.theme : "pho"; }
+var sheetOpen = false;
+function navHTML(v){
+  var i = VIEWS.indexOf(v), prev = VIEWS[i-1], next = VIEWS[i+1];
+  var bar = '<nav class="navbar" aria-label="Turn pages">'+
+    '<a href="#'+(prev||v)+'"'+(prev?'':' aria-disabled="true"')+' aria-label="Previous page">‹</a>'+
+    '<button type="button" class="here" data-act="sheet" aria-expanded="'+sheetOpen+'">'+TURN[v]+(i ? ' <small>'+i+' / '+(VIEWS.length-1)+'</small>' : '')+'</button>'+
+    '<a href="#'+(next||v)+'"'+(next?'':' aria-disabled="true"')+' aria-label="Next page">›</a></nav>';
+  if(!sheetOpen) return bar;
+  var rows = VIEWS.map(function(k, j){ return '<a href="#'+k+'"'+(k===v?' aria-current="page"':'')+'><span class="n">'+(j||'')+'</span>'+TURN[k]+'</a>'; }).join("");
+  return bar + '<div class="scrim" data-act="sheet"></div><div class="sheet" role="dialog" aria-label="All pages"><div class="grab"></div>'+rows+'<p class="shint">Tip: swipe left or right on a page to turn it</p></div>';
+}
 function render(){
   document.documentElement.setAttribute("data-palette", curPalette());
   var v = currentView(), flip = "";
@@ -713,7 +755,7 @@ function render(){
   root.innerHTML = DEFS + deskHTML() + '<div class="book'+(readOnly?" ro":"")+'">'+
     '<nav class="ix" aria-label="Pages"><div class="tabrow">'+tabs+'</div>'+statusHTML()+'</nav>'+
     (hasDrafts ? '<div class="banner"><span>Some edits didn\'t save before the page refreshed.</span><span><button type="button" data-act="restore">Restore and save</button> <button type="button" data-act="discard">Discard</button></span></div>' : '')+
-    decorate(page, v, flip)+'<footer lang="vi">Anh có thể đợi một trăm ngày.</footer></div>';
+    decorate(page, v, flip)+'<footer lang="vi">Anh có thể đợi một trăm ngày.</footer></div>'+navHTML(v);
   if(readOnly) root.querySelectorAll("input,textarea").forEach(function(el){ if(el.type!=="checkbox") el.readOnly = true; else el.disabled = true; });
   root.querySelectorAll("textarea").forEach(grow);
   var cur = root.querySelector('.tab[aria-current="page"]'); if(cur && cur.scrollIntoView) cur.scrollIntoView({block:"nearest", inline:"nearest"});
@@ -747,6 +789,7 @@ root.addEventListener("click", function(e){
   var t = e.target.closest("[data-act]"); if(!t || t.tagName === "INPUT") return;
   var a = t.getAttribute("data-act"), id = t.getAttribute("data-id"), d = t.getAttribute("data-day") ? day(t.getAttribute("data-day")) : null;
   if(a === "retry"){ save(); return; }
+  if(a === "sheet"){ sheetOpen = !sheetOpen; render(); return; }
   if(a === "filter"){ filter = t.getAttribute("data-cat"); render(); return; }
   if(a === "menu"){ openMenu = openMenu === id ? null : id; render(); return; }
   if(readOnly) return;
@@ -774,13 +817,27 @@ root.addEventListener("submit", function(e){
   render(); save();
 });
 document.addEventListener("keydown", function(e){
+  if(e.key === "Escape" && sheetOpen){ sheetOpen = false; render(); return; }
   var tag = (e.target && e.target.tagName) || "";
   if(/INPUT|TEXTAREA|SELECT/.test(tag) || e.metaKey || e.ctrlKey || e.altKey) return;
   if(e.key !== "ArrowLeft" && e.key !== "ArrowRight") return;
   var i = VIEWS.indexOf(currentView()), j = e.key === "ArrowLeft" ? i-1 : i+1;
   if(j >= 0 && j < VIEWS.length) location.hash = VIEWS[j];
 });
-window.addEventListener("hashchange", function(){ openMenu = null; render(); window.scrollTo(0, 0); });
+window.addEventListener("hashchange", function(){ openMenu = null; sheetOpen = false; render(); window.scrollTo(0, 0); });
+var tx = null;
+root.addEventListener("touchstart", function(e){
+  var t = e.target;
+  if(sheetOpen || e.touches.length !== 1 || (t.closest && t.closest("input,textarea,select,.chips,.navbar,.sheet,.tabrow"))){ tx = null; return; }
+  tx = {x:e.touches[0].clientX, y:e.touches[0].clientY, t:Date.now()};
+}, {passive:true});
+root.addEventListener("touchend", function(e){
+  if(!tx) return;
+  var c = e.changedTouches[0], dx = c.clientX - tx.x, dy = c.clientY - tx.y, dt = Date.now() - tx.t; tx = null;
+  if(dt > 700 || Math.abs(dx) < 70 || Math.abs(dx) < 2*Math.abs(dy)) return;
+  var i = VIEWS.indexOf(currentView()), j = dx < 0 ? i+1 : i-1;
+  if(j >= 0 && j < VIEWS.length) location.hash = VIEWS[j];
+}, {passive:true});
 var wasOpen = letterOpen();
 setInterval(function(){ refreshCd(); if(!wasOpen && letterOpen()){ wasOpen = true; location.hash = "letter"; render(); } }, 30000);
 
