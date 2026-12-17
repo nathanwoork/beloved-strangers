@@ -786,6 +786,9 @@ setInterval(function(){ refreshCd(); if(!wasOpen && letterOpen()){ wasOpen = tru
 
 /* ---------- boot ---------- */
 render();
+function regrow(){ root.querySelectorAll("textarea").forEach(grow); }
+if(document.fonts && document.fonts.ready) document.fonts.ready.then(regrow);
+var rgT = null; window.addEventListener("resize", function(){ clearTimeout(rgT); rgT = setTimeout(regrow, 150); });
 var sy = ss("scroll"); if(sy){ ss("scroll", null); requestAnimationFrame(function(){ window.scrollTo(0, +sy || 0); }); }
 startSync();
 })();
